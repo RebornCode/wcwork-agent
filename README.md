@@ -15,40 +15,110 @@ This repository only hosts the releases. Each release has one standalone file pe
 
 ## Install
 
-Download the file for your computer from the [latest release](https://github.com/RebornCode/wcwork-agent/releases/latest):
-
-| Computer | File |
-|---|---|
-| Mac with Apple silicon | [`wcwork-agent-macos-arm64`](https://github.com/RebornCode/wcwork-agent/releases/latest/download/wcwork-agent-macos-arm64) |
-| Mac with an Intel chip | [`wcwork-agent-macos-x64`](https://github.com/RebornCode/wcwork-agent/releases/latest/download/wcwork-agent-macos-x64) |
-| Linux (x64) | [`wcwork-agent-linux-x64`](https://github.com/RebornCode/wcwork-agent/releases/latest/download/wcwork-agent-linux-x64) |
-| Windows (x64) | [`wcwork-agent-windows-x64.exe`](https://github.com/RebornCode/wcwork-agent/releases/latest/download/wcwork-agent-windows-x64.exe) |
-
 **Mac or Linux**
 
 ```sh
-# e.g. Linux; on a Mac use wcwork-agent-macos-arm64 or wcwork-agent-macos-x64
-curl -fLO https://github.com/RebornCode/wcwork-agent/releases/latest/download/wcwork-agent-linux-x64
-chmod +x wcwork-agent-linux-x64
-sudo mv wcwork-agent-linux-x64 /usr/local/bin/wcwork-agent
+curl -fsSL https://github.com/RebornCode/wcwork-agent/releases/latest/download/install.sh | sh
+```
+
+**Windows (PowerShell)**
+
+```powershell
+irm https://github.com/RebornCode/wcwork-agent/releases/latest/download/install.ps1 | iex
+```
+
+The script picks the file for your computer, checks its SHA-256 against the release, and installs it in
+`/usr/local/bin` on a Mac or Linux (it may ask for your password; without administrator rights it uses `~/.local/bin`),
+`%LOCALAPPDATA%\Programs\wcwork-agent` on Windows (no administrator rights needed). If that folder is
+not on your PATH yet, it adds it (Windows) or prints the line to add. It works on Macs (Apple silicon and
+Intel), Linux x64 with glibc (not Alpine), and 64-bit Windows.
+
+To install a particular version, or into another folder:
+
+```sh
+curl -fsSL https://github.com/RebornCode/wcwork-agent/releases/latest/download/install.sh | WCWORK_AGENT_VERSION=1.2.0 sh
+curl -fsSL https://github.com/RebornCode/wcwork-agent/releases/latest/download/install.sh | WCWORK_AGENT_INSTALL_DIR="$HOME/bin" sh
+```
+
+```powershell
+$env:WCWORK_AGENT_VERSION='1.2.0'; irm https://github.com/RebornCode/wcwork-agent/releases/latest/download/install.ps1 | iex
+$env:WCWORK_AGENT_INSTALL_DIR='C:\Tools'; irm https://github.com/RebornCode/wcwork-agent/releases/latest/download/install.ps1 | iex
+```
+
+## Install by hand
+
+Without piping a script: download the file and `SHA256SUMS` from the
+[latest release](https://github.com/RebornCode/wcwork-agent/releases/latest), check the hash, and put the file on your
+PATH. The commands below stop when the hash is wrong. Just after a release, the Mac files can be missing for a
+short time; use the release before it until they are there.
+
+**Mac with Apple silicon**
+
+```sh
+curl -fLO https://github.com/RebornCode/wcwork-agent/releases/latest/download/wcwork-agent-macos-arm64
+curl -fLO https://github.com/RebornCode/wcwork-agent/releases/latest/download/SHA256SUMS
+grep ' wcwork-agent-macos-arm64$' SHA256SUMS | shasum -a 256 -c - &&
+  chmod +x wcwork-agent-macos-arm64 &&
+  sudo mkdir -p /usr/local/bin &&
+  sudo mv wcwork-agent-macos-arm64 /usr/local/bin/wcwork-agent
+wcwork-agent --version
+```
+
+**Mac with an Intel chip**
+
+```sh
+curl -fLO https://github.com/RebornCode/wcwork-agent/releases/latest/download/wcwork-agent-macos-x64
+curl -fLO https://github.com/RebornCode/wcwork-agent/releases/latest/download/SHA256SUMS
+grep ' wcwork-agent-macos-x64$' SHA256SUMS | shasum -a 256 -c - &&
+  chmod +x wcwork-agent-macos-x64 &&
+  sudo mkdir -p /usr/local/bin &&
+  sudo mv wcwork-agent-macos-x64 /usr/local/bin/wcwork-agent
 wcwork-agent --version
 ```
 
 The Mac files are signed and notarized; the first run checks the notarization online.
 
-**Windows (PowerShell)**
+**Linux (x64)**
 
-```powershell
-mkdir "$env:LOCALAPPDATA\Programs\wcwork-agent" -Force
-Invoke-WebRequest https://github.com/RebornCode/wcwork-agent/releases/latest/download/wcwork-agent-windows-x64.exe `
-  -OutFile "$env:LOCALAPPDATA\Programs\wcwork-agent\wcwork-agent.exe"
-# Add that folder to your PATH (Settings → System → About → Advanced system settings → Environment Variables),
-# then open a new terminal:
+```sh
+curl -fLO https://github.com/RebornCode/wcwork-agent/releases/latest/download/wcwork-agent-linux-x64
+curl -fLO https://github.com/RebornCode/wcwork-agent/releases/latest/download/SHA256SUMS
+grep ' wcwork-agent-linux-x64$' SHA256SUMS | sha256sum -c - &&
+  chmod +x wcwork-agent-linux-x64 &&
+  sudo mkdir -p /usr/local/bin &&
+  sudo mv wcwork-agent-linux-x64 /usr/local/bin/wcwork-agent
 wcwork-agent --version
 ```
 
-**Check the download** (optional): each release has a `SHA256SUMS` file. `shasum -a 256 <file>` (Mac),
-`sha256sum <file>` (Linux) or `Get-FileHash <file>` (Windows) must print the same value.
+**Windows (PowerShell)**
+
+```powershell
+$url = 'https://github.com/RebornCode/wcwork-agent/releases/latest/download'
+$dir = "$env:LOCALAPPDATA\Programs\wcwork-agent"
+New-Item -ItemType Directory -Force $dir | Out-Null
+$ProgressPreference = 'SilentlyContinue'   # much faster downloads in Windows PowerShell 5.1
+Invoke-WebRequest -UseBasicParsing "$url/wcwork-agent-windows-x64.exe" -OutFile "$dir\wcwork-agent.new.exe"
+Invoke-WebRequest -UseBasicParsing "$url/SHA256SUMS" -OutFile "$dir\SHA256SUMS"
+
+# Only a file with the published hash is put in place:
+$line = Select-String -Path "$dir\SHA256SUMS" -Pattern ' wcwork-agent-windows-x64\.exe$'
+if ((Get-FileHash "$dir\wcwork-agent.new.exe").Hash -eq $line.Line.Split(' ')[0]) {
+  Move-Item -Force "$dir\wcwork-agent.new.exe" "$dir\wcwork-agent.exe"
+} else { Write-Warning 'The hash is wrong: delete wcwork-agent.new.exe and download it again.' }
+& "$dir\wcwork-agent.exe" --version
+```
+
+Then add the folder to your PATH once (this keeps entries like `%USERPROFILE%\bin` as they are), and open a new terminal:
+
+```powershell
+$key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+$path = [string]$key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+$key.SetValue('Path', ($path.TrimEnd(';') + ";$dir").TrimStart(';'), 'ExpandString')
+$key.Close()
+# Tells Windows that the environment changed:
+[Environment]::SetEnvironmentVariable('WCWORK_AGENT_PATH_CHANGED', '1', 'User')
+[Environment]::SetEnvironmentVariable('WCWORK_AGENT_PATH_CHANGED', $null, 'User')
+```
 
 ## Get started
 
@@ -57,6 +127,8 @@ wcwork-agent login                     # shows a code; approve it in the browser
 wcwork-agent projects --all            # the projects you can run here
 wcwork-agent project setup prj_abc123  # choose this computer's folder for it (or --no-folder)
 wcwork-agent start                     # run tasks here, with live output
+wcwork-agent service install           # or: run them in the background, starting when you log in
+wcwork-agent doctor                    # check that everything is ready
 ```
 
 `wcwork-agent doctor` checks everything (Claude, Git, the connection, the sign-in, each project's folder) and prints the
@@ -80,6 +152,7 @@ A project that names a GitHub repository needs a clone of it; each task runs in 
 | `device [set …]` | Show or change this computer's settings (name, max runs, Claude path, tags, on/off). |
 | `doctor [--offline]` | Check that everything is ready, with fixes. |
 | `service install \| uninstall \| status` | Run in the background as you (never as root or an administrator), starting when you log in: a launchd agent on macOS, a systemd user service on Linux, a hidden runner started at logon on Windows. On Linux, also run `sudo loginctl enable-linger $USER` so it keeps running while you are logged out. |
+| `service stop \| start` | Stop the installed service (its tasks go back to the queue) until `service start` or your next login (on Linux with lingering on: the next boot), and start it again. |
 
 Every command takes `--help`. `status`, `projects`, `doctor` and `approvals` take `--json`. Exit codes: 0 ok, 1 failure,
 2 usage, 3 not signed in, 130 interrupted.
@@ -90,8 +163,18 @@ Files live in `~/Library/Application Support/wcwork-agent` (macOS), `~/.config/w
 
 ## Updating
 
-`wcwork-agent status` and `doctor` say when a newer release exists. Download the new file and replace the old one
-(stop `start` or the service first: `wcwork-agent service uninstall`, then `service install` again after replacing).
+Run the install command again. On a Mac or Linux it upgrades the copy you have, in place. On Windows it upgrades the copy
+in `%LOCALAPPDATA%\Programs\wcwork-agent`; if you installed into another folder, set `WCWORK_AGENT_INSTALL_DIR` to it
+again. `wcwork-agent status` and `doctor` say when a newer
+release exists, with the command. If the background service is running, the script stops it for the swap (its tasks go
+back to the queue on this computer) and starts it again. A `start` in a terminal keeps running the old version until you
+restart it. If anything fails, your installed copy stays as it was.
+
+If you set `WCWORK_AGENT_HOME` when you installed the service, set it for the upgrade too, or the script doesn't see the
+service as running.
+
+By hand: `wcwork-agent service stop`, replace the file as in [Install by hand](#install-by-hand), then
+`wcwork-agent service start`.
 
 ## Problems and questions
 
