@@ -10,7 +10,7 @@ This repository only hosts the releases. Each release has one standalone file pe
 ## Requirements
 
 - [Claude Code](https://claude.com/claude-code), installed and signed in (`claude` once in a terminal).
-- Git, for projects that name a GitHub repository.
+- Git, for projects whose folder on this computer is a git clone.
 - Your organization has agents turned on, and your agent is on (My Settings → Agent).
 
 ## Install
@@ -134,8 +134,8 @@ wcwork-agent doctor                    # check that everything is ready
 `wcwork-agent doctor` checks everything (Claude, Git, the connection, the sign-in, each project's folder) and prints the
 exact fix for anything that isn't ready.
 
-A project that names a GitHub repository needs a clone of it; each task runs in its own git worktree on a
-`worktree-<task>` branch. A project with no repository can use any folder (the task works in it directly) or none.
+When a project's folder is a git clone, each task runs in its own git worktree on a `worktree-<task>` branch. In any
+other folder the task works in the folder directly. A project may also need no folder at all.
 
 ## Commands
 
