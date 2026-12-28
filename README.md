@@ -137,6 +137,21 @@ exact fix for anything that isn't ready.
 When a project's folder is a git clone, each task runs in its own git worktree on a `worktree-<task>` branch. In any
 other folder the task works in the folder directly. A project may also need no folder at all.
 
+## Connectors
+
+Runs can use claude.ai connectors that you add on this computer, only in the projects you choose:
+
+```sh
+wcwork-agent connector add "My Connector" --url https://example.com/mcp
+wcwork-agent connector projects "My Connector" --add prj_abc123
+wcwork-agent connector tools "My Connector"                     # its tools, and which say they only read
+wcwork-agent connector tools "My Connector" --allow list_items  # runs may always use this one
+```
+
+Your QA approval on a task opens every tool of the project's connectors, so allow publishing or sending tools only if runs
+may use them without asking. Adding a connector, a project or a tool asks you to type `yes`. Connectors need Claude Code 2.1.295
+or newer, signed in with a claude.ai account (not an API key). Wellcrafted Work itself is always on and can't be added.
+
 ## Commands
 
 | Command | What it does |
@@ -149,6 +164,11 @@ other folder the task works in the folder directly. A project may also need no f
 | `status` | Whether `start` is running here, its connection and live runs. |
 | `stop <tsk_…>` | Stop one run: it goes back to the queue, and this computer waits 15 minutes before taking it again. |
 | `approvals`, `approve <tsk_…>`, `decline <tsk_…>` | What waits for your approval. `approve`/`decline` decide a teammate's request; QA and capability approvals open in the browser. |
+| `connector list [--json]` | The claude.ai connectors runs on this computer may use, with their projects. |
+| `connector add <name> --url <https://…>` | Add a connector by its exact name and address on claude.ai, and list its tools. None are allowed yet. |
+| `connector projects <name> [--add <prj_…>] [--remove <prj_…>]` | Choose the projects it works in. |
+| `connector tools <name> [--allow <tool>] [--block <tool>]` | Show its tools, or choose the ones runs may always use. The rest wait for your QA approval. |
+| `connector check <name>`, `edit <name> [--name <n>] [--url <u>]`, `remove <name>` | Refresh its tools, change its name or address, or remove it. |
 | `device [set …]` | Show or change this computer's settings (name, max runs, Claude path, tags, on/off). |
 | `doctor [--offline]` | Check that everything is ready, with fixes. |
 | `service install \| uninstall \| status` | Run in the background as you (never as root or an administrator), starting when you log in: a launchd agent on macOS, a systemd user service on Linux, a hidden runner started at logon on Windows. On Linux, also run `sudo loginctl enable-linger $USER` so it keeps running while you are logged out. |
