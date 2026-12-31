@@ -9,7 +9,7 @@ This repository only hosts the releases. Each release has one standalone file pe
 
 ## Requirements
 
-- [Claude Code](https://claude.com/claude-code), installed and signed in (`claude` once in a terminal).
+- [Claude Code](https://claude.com/claude-code), installed and signed in with your claude.ai account (setup can do both).
 - Git, for projects whose folder on this computer is a git clone.
 - Your organization has agents turned on, and your agent is on (My Settings → Agent).
 
@@ -123,11 +123,34 @@ $key.Close()
 ## Get started
 
 ```sh
+wcwork-agent setup
+```
+
+Setup takes this computer to ready in seven short steps: it checks Claude Code and Git (and fixes what it can, after asking),
+signs the device in, and lets you pick projects, their folders and the claude.ai connectors runs may use. At the end it can
+keep running in the background. You choose from lists, so there is no code or tool name to type. Every answer is saved at
+once: stop with Ctrl+C any time, and run it again to go on.
+
+Later, run it alone to change one thing: projects and folders, connectors and allowed tools, the permission mode of agent runs,
+running in the background, or your devices.
+
+```sh
+wcwork-agent         # change this computer's settings (or go on with setup)
+wcwork-agent start   # run tasks in this terminal, with live output, when it doesn't run in the background
+```
+
+Nothing that lets runs do more is saved without your yes. Setup needs a terminal you can type in, and an agent run can't
+open it.
+
+### For scripts
+
+The same, one command at a time:
+
+```sh
 wcwork-agent login                     # shows a code; approve it in the browser
 wcwork-agent projects --all            # the projects you can run here
 wcwork-agent project setup prj_abc123  # choose this computer's folder for it (or --no-folder)
-wcwork-agent start                     # run tasks here, with live output
-wcwork-agent service install           # or: run them in the background, starting when you log in
+wcwork-agent service install           # run tasks in the background, starting when you log in
 wcwork-agent doctor                    # check that everything is ready
 ```
 
@@ -139,7 +162,9 @@ other folder the task works in the folder directly. A project may also need no f
 
 ## Connectors
 
-Runs can use claude.ai connectors that you add on this computer, only in the projects you choose:
+Runs can use claude.ai connectors that you add on this computer, only in the projects you choose. `wcwork-agent setup` and
+`wcwork-agent` list the ones of your account, with their tools, and can copy your choices from another of your devices. With
+single commands:
 
 ```sh
 wcwork-agent connector add "My Connector" --url https://example.com/mcp
@@ -152,10 +177,15 @@ Your QA approval on a task opens every tool of the project's connectors, so allo
 may use them without asking. Adding a connector, a project or a tool asks you to type `yes`. Connectors need Claude Code 2.1.295
 or newer, signed in with a claude.ai account (not an API key). Wellcrafted Work itself is always on and can't be added.
 
+So that another of your devices can copy them, Wellcrafted Work stores each connector's name, its projects on this computer and its
+allowed tools. It never gets addresses or sign-ins: the other device takes addresses from its own claude.ai account, or asks.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
+| `setup` | Set this computer up, step by step, or go on where you stopped. |
+| (no command) | Change this computer's settings in a menu, or start setup when it isn't ready. |
 | `login [--name <n>] [--file-credential]` | Sign this computer in. The credential goes in the OS keychain (macOS Keychain, Windows DPAPI, the Linux keyring), or a file only you can read (`--file-credential`, and on servers without a keyring). |
 | `logout` | Stop a running `start` (its tasks go back to the queue) and delete the credential. Remove the device in My Settings → Agent → Your devices to retire it. |
 | `projects [--all]` | The projects this computer runs, with each folder's check; `--all` adds the ones you could set up. |
